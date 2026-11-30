@@ -1,0 +1,36 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors'
+import { MongoClient } from 'mongodb';
+const app = express();
+const PORT = process.env.PORT || 8000;
+app.use(cors())
+app.use(express.json())
+
+const client = new MongoClient(process.env.MONGODB_URI);
+export async function connectToMongoDB() {
+    try {
+        await client.connect();
+        console.log("You successfully connected to MongoDB!");
+        return client;
+    } catch (err) {
+        console.dir(err);
+    }
+}
+const connectToClient = await connectToMongoDB()
+const db = connectToClient.db('Simple-Crud-DB')
+const usersCollection = db.collection('Users')
+
+
+app.get('/', (req, res) => {
+  res.send('Hello World!');
+});
+
+app.get('/usersCollection', async (req, res) => {
+    const cursor = usersCollection.find({})
+    const allUsers = await cursor.toArray()
+    res.send(allUsers)
+})
+app.listen(PORT, () => {
+  console.log(`Example app listening on port ${PORT}`);
+});
